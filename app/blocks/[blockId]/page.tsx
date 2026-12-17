@@ -18,7 +18,6 @@ import { Fragment, useMemo, useState } from "react";
 import {
   AlertTriangle,
   ArrowLeft,
-  CalendarClock,
   ChevronRight,
   Plus,
   FileBarChart,
@@ -230,9 +229,6 @@ function BlockProgressContent() {
         }
         actions={
           <div className="flex flex-wrap gap-2">
-            <Button variant="outline" onClick={() => setView("plan")}>
-              <CalendarClock className="size-4" /> Ажлын төлөвлөгөө
-            </Button>
             {/* Загварт байхгүй ажил (нэмэлт хийц, гэрээний өөрчлөлт) бодит
                 амьдрал дээр байнга гардаг — хоосон блокийн функц биш. */}
             {me?.canEditPlan && (
@@ -240,6 +236,14 @@ function BlockProgressContent() {
                 <Plus className="size-4" /> Ажил нэмэх
               </Button>
             )}
+            {(me?.canManageContractors || me?.canAssignInspectors) && (
+              <Button variant="outline" nativeButton={false} render={<Link href={`/blocks/${blockId}/assignments${me.canManageContractors ? "" : "#site-engineers"}`} />}>
+                <Users className="size-4" /> Гүйцэтгэгч, инженер оноох
+              </Button>
+            )}
+            {(me?.canEditPlan || me?.canSeeMoney || me?.role === "admin") && <details className="relative">
+              <summary className="cursor-pointer rounded-md border px-3 py-2 text-sm">Бусад үйлдэл</summary>
+              <div className="absolute right-0 z-20 mt-2 flex w-72 flex-col gap-2 rounded-lg border bg-background p-3 shadow-lg">
             {/* Тоо хэмжээгүй ажил байхад л гарна — байхгүй бол шуугиан. */}
             {me?.canEditPlan && showFixQuantities && (
               <Button variant="outline" onClick={() => setFixingQuantities(true)}>
@@ -251,28 +255,7 @@ function BlockProgressContent() {
                 )}
               </Button>
             )}
-            {/* Хариуцагч оноохгүй бол гүйцэтгэгч нэвтрээд юу ч харахгүй.
-                Тиймээс тоог ТОВЧ ДЭЭР нь гаргана — оноох хуудас руу орсон
-                хүн л мэддэг байх ёсгүй. */}
-            {me?.canAssignInspectors && (
-              <Button variant="outline" nativeButton={false} render={<Link href={`/blocks/${blockId}/assignments#site-engineers`} />}>
-                <Users className="size-4" /> Талбайн инженер хуваарилах
-              </Button>
-            )}
-            {me?.canManageContractors && (
-              <Button
-                variant="outline"
-                nativeButton={false}
-                render={<Link href={`/blocks/${blockId}/assignments`} />}
-              >
-                <Users className="size-4" /> Хариуцагч оноох
-                {(totals?.unassignedItems ?? 0) > 0 && (
-                  <span className="rounded-full bg-amber-500/15 px-1.5 py-0.5 text-xs font-medium text-amber-700 tabular-nums dark:text-amber-400">
-                    {totals!.unassignedItems.toLocaleString("mn-MN")}
-                  </span>
-                )}
-              </Button>
-            )}
+
 
             {/* Орсон төсвийг харах — импортын дараа «би юу оруулсан
                 бэ» гэдгийг шалгах цорын гагц газар. */}
@@ -314,6 +297,8 @@ function BlockProgressContent() {
                 <Trash2 className="size-4" /> Барилга устгах
               </Button>
             )}
+              </div>
+            </details>}
           </div>
         }
       />
@@ -328,20 +313,7 @@ function BlockProgressContent() {
           onAdd={() => setAddingWork(true)}
           onQuantities={() => setFixingQuantities(true)}
           onSchedule={() => setView("plan")}
-          onInspectors={() => {
-            setView("progress");
-            setFocus({ key: "inspectors", label: "Хяналтын инженер оноох ажлууд", filter: { inspectorId: "none" } });
-            setSelected(null);
-            setReviewState("");
-            setPage(1);
-          }}
-          onWork={() => {
-            setView("progress");
-            setFocus({ key: "all", label: "Гүйцэтгэл оруулах ажлаа сонгох", filter: {} });
-            setSelected(null);
-            setReviewState("");
-            setPage(1);
-          }}
+          onWork={() => setView("plan")}
         />
       )}
 

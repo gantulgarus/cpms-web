@@ -208,6 +208,16 @@ export interface Contractor {
   missingContractFields?: string[];
 }
 
+/** Гүйцэтгэгч компанийн тухайн өдрийн ирсэн/тарсан цаг. */
+export interface ContractorAttendance {
+  id: Uuid;
+  contractorId: Uuid;
+  contractorName: string;
+  date: string;
+  checkInAt: IsoDate | null;
+  checkOutAt: IsoDate | null;
+}
+
 /** Системийн хэрэглэгч — админы дэлгэцэд. */
 export interface ManagedUser {
   id: number | string;

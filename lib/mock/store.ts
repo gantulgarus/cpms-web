@@ -21,6 +21,7 @@ import type {
   Block,
   BlockDesign,
   Contractor,
+  ContractorAttendance,
   Inspection,
   Job,
   Location,
@@ -377,6 +378,7 @@ interface MockDb {
   workTypes: WorkType[];
   workItems: WorkItem[];
   contractors: Contractor[];
+  attendance: ContractorAttendance[];
   jobs: Map<string, Job>;
   byId: Map<string, WorkItem>;
   /** locationId → бүх удам (өөрөө орно) — includeDescendants шүүлтэд. */
@@ -837,6 +839,7 @@ function build(): MockDb {
     workTypes,
     workItems: allItems,
     contractors: CONTRACTORS,
+    attendance: [],
     jobs: new Map(),
     byId: new Map(allItems.map((w) => [w.id, w])),
     descendants: rebuildDescendants(allLocations),

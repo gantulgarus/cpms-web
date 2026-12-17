@@ -204,8 +204,8 @@ export default function AssignmentsPage() {
 
   return (
     <div>
-      <PageHeader title="Хариуцагч оноох"
-        crumbs={[{ label: "Барилгууд", href: "/blocks" }, { label: block.data?.name ?? "Барилга", href: `/blocks/${blockId}` }, { label: "Хариуцагч" }]}
+      <PageHeader title="Гүйцэтгэгч, инженер оноох"
+        crumbs={[{ label: "Барилгууд", href: "/blocks" }, { label: block.data?.name ?? "Барилга", href: `/blocks/${blockId}` }, { label: "Гүйцэтгэгч, инженер" }]}
         description="Хэнийг оноохоо сонгоод тухайн төрлийн хуваарилалтыг хийнэ." />
       {block.error ? <ErrorState message={(block.error as Error).message} onRetry={() => block.refetch()} /> : (
         <Tabs value={active} onValueChange={(value) => { window.location.hash = String(value); }}>

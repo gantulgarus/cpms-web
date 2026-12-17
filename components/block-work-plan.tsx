@@ -54,7 +54,8 @@ const SELECT = "border-input bg-background h-10 w-full rounded-md border px-3 te
 export function BlockWorkPlan({ blockId }: { blockId: string }) {
   const { me } = useMe();
   const qc = useQueryClient();
-  const [view, setView] = useState<"execution" | "code" | "timeline">("execution");
+  const [view, setView] = useState<"execution" | "code" | "timeline">("code");
+  const [advanced, setAdvanced] = useState(false);
   const [dependencyEditing, setDependencyEditing] = useState<WorkItem | null>(null);
   const execution = useQuery({ queryKey: ["execution-plan", blockId], queryFn: () => workExecution.get(blockId) });
   const move = useMutation({
@@ -122,12 +123,15 @@ export function BlockWorkPlan({ blockId }: { blockId: string }) {
 
   return (
     <section className="space-y-4" aria-label="Ажлын төлөвлөгөө">
-      <div className="flex flex-wrap gap-2" role="group" aria-label="Төлөвлөгөөний харагдац">
+      <details className="rounded-lg border p-3" onToggle={(event) => setAdvanced(event.currentTarget.open)}>
+        <summary className="cursor-pointer text-sm">Нэмэлт харагдац, хамаарал · {view === "execution" ? "Гүйцэтгэх дараалал" : view === "timeline" ? "Хугацааны график" : "Ажлын кодоор"}</summary>
+      <div className="mt-3 flex flex-wrap gap-2" role="group" aria-label="Төлөвлөгөөний харагдац">
         <Button variant={view === "execution" ? "secondary" : "outline"} aria-pressed={view === "execution"} onClick={() => { setView("execution"); setPage(1); }}>Гүйцэтгэх дараалал</Button>
         <Button variant={view === "code" ? "secondary" : "outline"} aria-pressed={view === "code"} onClick={() => { setView("code"); setPage(1); }}>Ажлын кодоор</Button>
         <Button variant={view === "timeline" ? "secondary" : "outline"} aria-pressed={view === "timeline"} onClick={() => { setView("timeline"); setPage(1); }}>Хугацааны график</Button>
       </div>
-      {!execution.data.hasOrder && <p className="text-muted-foreground text-sm">Инженерийн дарааллыг дээш/доош зөөж тохируулна.</p>}
+      </details>
+      {view === "execution" && !execution.data.hasOrder && <p className="text-muted-foreground text-sm">Инженерийн дарааллыг дээш/доош зөөж тохируулна.</p>}
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
         <label className="space-y-1 text-sm">
           <span>Код, ажил, байршил, гүйцэтгэгч хайх</span>
@@ -194,7 +198,7 @@ export function BlockWorkPlan({ blockId }: { blockId: string }) {
                 const later = filtered[visibleIndex + 1];
                 return (
                   <TableRow key={work.id}>
-                    {view === "execution" && <TableCell className="align-top"><span className="tabular-nums">{(ranks.get(work.id) ?? 0) + 1}</span>{me?.canEditPlan && <div className="mt-1 flex gap-1">
+                    {view === "execution" && <TableCell className="align-top"><span className="tabular-nums">{(ranks.get(work.id) ?? 0) + 1}</span>{advanced && me?.canEditPlan && <div className="mt-1 flex gap-1">
                       <Button size="icon-sm" variant="ghost" aria-label={`${work.workType.name} · ${work.location.path} дээш зөөх`} disabled={!earlier || move.isPending} onClick={() => move.mutate({ workItemId: work.id, relativeToId: earlier.id, position: "before" })}><ArrowUp className="size-3.5" /></Button>
                       <Button size="icon-sm" variant="ghost" aria-label={`${work.workType.name} · ${work.location.path} доош зөөх`} disabled={!later || move.isPending} onClick={() => move.mutate({ workItemId: work.id, relativeToId: later.id, position: "after" })}><ArrowDown className="size-3.5" /></Button>
                     </div>}</TableCell>}
@@ -204,7 +208,7 @@ export function BlockWorkPlan({ blockId }: { blockId: string }) {
                       <p className="text-muted-foreground mt-1 text-xs">{work.workType.groupName}{entry && ` · Дэд бүлэг ${entry.subgroupNumber} · ${entry.typeName}`}</p>
                     </TableCell>
                     <TableCell className="min-w-40 whitespace-normal align-top">{work.location.path}</TableCell>
-                    <TableCell className="align-top"><WorkDependency work={work} previous={previous} catalog={catalog.byWorkTypeId} onEdit={me?.canEditPlan ? () => setDependencyEditing(work) : undefined} /></TableCell>
+                    <TableCell className="align-top"><WorkDependency work={work} previous={previous} catalog={catalog.byWorkTypeId} onEdit={advanced && me?.canEditPlan ? () => setDependencyEditing(work) : undefined} /></TableCell>
                     <TableCell className="align-top">
                       <p>Эхлэх {formatDate(work.plannedStartDate)}</p>
                       <p>Дуусах {formatDate(work.plannedEndDate)}</p>

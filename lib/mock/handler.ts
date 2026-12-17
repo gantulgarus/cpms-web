@@ -58,6 +58,7 @@ import type {
   ImportSummary,
   AgreementDraftLine,
   Contractor,
+  ContractorAttendance,
   ExtensionRequest,
   Inspection,
   InspectionStage,
@@ -2125,6 +2126,49 @@ export function handleMock(
     session = STAFF_SESSION;
 
     return { status: 204, body: null };
+  }
+
+  // --- contractor daily attendance ---
+  if (a === "attendance") {
+    const ownContractorId = session.role === "contractor" ? session.contractorId : null;
+    if (method === "GET" && !b) {
+      if (ownContractorId === null && !session.canManageContractors && session.role !== "director" && session.role !== "general_engineer") {
+        return fail(403, "Forbidden", "Танд ирц харах эрх байхгүй.");
+      }
+      const date = q.get("date");
+      const contractorId = ownContractorId ?? q.get("contractorId");
+      const rows = db.attendance
+        .filter((row) => (!date || row.date === date) && (!contractorId || row.contractorId === contractorId))
+        .sort((x, y) => x.contractorName.localeCompare(y.contractorName, "mn"));
+      return ok({ data: rows, meta: { total: rows.length, page: 1, pageSize: rows.length || 50 } });
+    }
+    if ((b === "check-in" || b === "check-out") && method === "POST") {
+      const input = body as { contractorId?: string; date?: string };
+      const contractorId = ownContractorId ?? input?.contractorId;
+      if (!contractorId || (ownContractorId && input.contractorId && ownContractorId !== input.contractorId)) {
+        return fail(422, "ValidationError", "Гүйцэтгэгч сонгоно уу.");
+      }
+      if (ownContractorId === null && !session.canManageContractors) return fail(403, "Forbidden", "Танд ирц бүртгэх эрх байхгүй.");
+      const contractor = db.contractors.find((row) => row.id === contractorId);
+      if (!contractor) return fail(404, "NotFound", "Гүйцэтгэгч олдсонгүй.");
+      const date = input?.date;
+      if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) return fail(422, "ValidationError", "Огноо буруу байна.");
+      let record = db.attendance.find((row) => row.contractorId === contractorId && row.date === date);
+      if (!record) {
+        record = { id: mockId("att"), contractorId, contractorName: contractor.name, date, checkInAt: null, checkOutAt: null };
+        db.attendance.push(record);
+      }
+      const now = new Date().toISOString();
+      if (b === "check-in") {
+        if (record.checkInAt) return fail(409, "Conflict", "Өнөөдрийн ирсэн цаг аль хэдийн бүртгэгдсэн байна.");
+        record.checkInAt = now;
+      } else {
+        if (!record.checkInAt) return fail(422, "ValidationError", "Эхлээд ирсэн цагаа бүртгэнэ үү.");
+        if (record.checkOutAt) return fail(409, "Conflict", "Өнөөдрийн тарсан цаг аль хэдийн бүртгэгдсэн байна.");
+        record.checkOutAt = now;
+      }
+      return ok({ data: record });
+    }
   }
 
   // --- contractors ---

@@ -64,14 +64,14 @@ export default function DashboardPage() {
   return (
     <div>
       <PageHeader
-        title={isRep ? "Миний ажлын явц" : "Хянах самбар"}
+        title={observer ? "Төслийн тойм" : "Хянах самбар"}
         description={
           project
             ? isRep
               ? // Гүйцэтгэгчид энэ нь ТӨСЛИЙН биш ӨӨРИЙН явц. Үүнийг бичихгүй
                 // бол "төсөл 3% явж байна" гэж андуурна.
                 `${project.name} — доорх бүх тоо таны компанийн ажлынх.`
-              : `${project.name} — хийх ажил, анхаарах зүйлс, барилгын явц.`
+              : project.name
             : "Ачаалж байна…"
         }
       />

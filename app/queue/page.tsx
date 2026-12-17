@@ -123,7 +123,7 @@ function QueueContent() {
    * түүний хийж чадахгүй ажлууд харагдана. Хүн бүр өөрийн дараалалд
    * ормоор байна.
    */
-  const defaultTab: QueueType = me?.role === "site_engineer" ? "check" : "approval";
+  const defaultTab: QueueType = me?.canInspect ? "approval" : me?.canCheck ? "check" : "returned";
   const [tab, setTab] = useState<QueueType | null>(
     initial === "returned" || initial === "overdue" || initial === "check" || initial === "approval"
       ? (initial as QueueType)
@@ -181,13 +181,13 @@ function QueueContent() {
 
   return (
     <div>
-      {siteEngineer && <p className="text-muted-foreground mb-3 text-sm">Зөвхөн танд барилга, ажлын бүлгээр хуваарилсан ажлууд харагдана. Ажил харагдахгүй бол ерөнхий инженер эсвэл төслийн менежерээр хуваарилалтаа шалгуулна уу.</p>}
+      {siteEngineer && <p className="text-muted-foreground mb-3 text-sm">Зөвхөн танд барилга, дэд бүлгээр хуваарилсан ажлууд харагдана. Ажил харагдахгүй бол ерөнхий инженер эсвэл төслийн менежерээр хуваарилалтаа шалгуулна уу.</p>}
       <PageHeader
-        title={me?.role === "site_engineer" ? "Миний шалгах ажлууд" : "Ажлын дараалал"}
+        title={me?.canInspect ? "Гүйцэтгэл шалгах, батлах" : me?.canCheck ? "Гүйцэтгэл шалгах" : "Анхаарах ажлууд"}
         description={
           me?.canInspect
             ? "Таны баталгаажуулалт хүлээж буй ажлууд — барилга бүрийг нэгжих шаардлагагүй."
-            : "Таны мэдээлсэн ажлын явц энд харагдана."
+            : me?.canCheck ? "Талбай дээр шалгах гүйцэтгэлээ сонгоно уу." : "Буцаагдсан болон анхаарах шаардлагатай ажлуудаа шалгана уу."
         }
       />
 

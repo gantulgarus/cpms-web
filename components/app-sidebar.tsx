@@ -18,6 +18,7 @@ import { useCallback, useState, useSyncExternalStore } from "react";
 import {
   AlertOctagon,
   CalendarClock,
+  Clock3,
   AlertTriangle,
   Building2,
   ChevronLeft,
@@ -120,7 +121,7 @@ export function AppSidebar() {
     refetchInterval: 60_000,
   });
 
-  const pending = (counts.data?.inspection ?? 0) + (counts.data?.returned ?? 0);
+  const pending = (me?.canCheck ? counts.data?.check ?? 0 : 0) + (me?.canInspect ? counts.data?.approval ?? 0 : 0) + (me?.canReportProgress ? counts.data?.returned ?? 0 : 0);
   const isRep = me?.role === "contractor";
 
   /*
@@ -141,7 +142,7 @@ export function AppSidebar() {
       items: [
         {
           href: "/dashboard",
-          label: isRep ? "Миний явц" : "Хянах самбар",
+          label: "Хянах самбар",
           icon: LayoutDashboard,
           match: (p) => p === "/" || p.startsWith("/dashboard"),
         },
@@ -167,6 +168,14 @@ export function AppSidebar() {
           icon: Building2,
           match: (p) => (isRep ? p.startsWith("/my-work") : p.startsWith("/blocks")) || p.startsWith("/work-items"),
         },
+        ...(me?.canManageContractors || isRep || me?.role === "director" || me?.role === "general_engineer"
+          ? [{
+              href: "/attendance",
+              label: "Ирцийн бүртгэл",
+              icon: Clock3,
+              match: (p: string) => p.startsWith("/attendance"),
+            }]
+          : []),
         ...(isRep ? [{
           href: "/blocks",
           label: "Барилгууд",
